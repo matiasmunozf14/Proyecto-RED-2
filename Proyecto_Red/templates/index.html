@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto Red Simulator</title>
+  <style>
+    :root {
+      --bg: #f3efe5;
+      --panel: rgba(255, 250, 242, 0.92);
+      --ink: #1d2a33;
+      --muted: #5f6b73;
+      --accent: #bd5d38;
+      --accent-dark: #8f4224;
+      --line: rgba(29, 42, 51, 0.12);
+      --shadow: 0 20px 45px rgba(52, 39, 24, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(189, 93, 56, 0.24), transparent 32%),
+        radial-gradient(circle at top right, rgba(57, 122, 105, 0.18), transparent 28%),
+        linear-gradient(180deg, #f8f2e7 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2.2rem, 6vw, 4.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .form-panel {
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    label, legend {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fffdf9;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    fieldset {
+      margin: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      min-width: 0;
+    }
+
+    .checkbox-list {
+      display: grid;
+      gap: 10px;
+      max-height: 260px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(29, 42, 51, 0.08);
+    }
+
+    .checkbox-item input {
+      width: auto;
+      margin: 0;
+    }
+
+    .device-configs {
+      display: grid;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .device-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .device-card h3 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    .submit-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error,
+    .success {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+    }
+
+    .error {
+      background: rgba(190, 48, 48, 0.1);
+      border: 1px solid rgba(190, 48, 48, 0.2);
+      color: #852121;
+    }
+
+    .success {
+      background: rgba(42, 125, 82, 0.11);
+      border: 1px solid rgba(42, 125, 82, 0.2);
+      color: #1b5c37;
+    }
+
+    .history {
+      margin-bottom: 24px;
+      padding: 18px;
+    }
+
+    .history h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .history-item {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .history-item p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .plots {
+      display: grid;
+      gap: 20px;
+    }
+
+    .plot-card {
+      padding: 18px;
+    }
+
+    .plot-card h2 {
+      margin-top: 0;
+      font-size: 1.35rem;
+    }
+
+    .plot-card img {
+      width: 100%;
+      display: block;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 20px, 1100px);
+        padding-top: 20px;
+      }
+
+      .form-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Proyecto Red</h1>
+      <p>Web simulator for stationary and transient current profiles, prepared to run inside Docker with PostgreSQL persistence.</p>
+    </section>
+
+    <section class="panel form-panel">
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      {% if success %}
+        <div class="success">{{ success }}</div>
+      {% endif %}
+
+      <form method="post">
+        <div class="grid">
+          <div>
+            <label for="simulation_time">Simulation time (seconds)</label>
+            <input id="simulation_time" name="simulation_time" type="number" min="0.01" step="0.01" value="{{ request.form.get('simulation_time', '5') }}">
+          </div>
+
+          <div>
+            <label for="mode">Simulation mode</label>
+            <select id="mode" name="mode">
+              <option value="1" {% if request.form.get('mode', '1') == '1' %}selected{% endif %}>Steady-state</option>
+              <option value="2" {% if request.form.get('mode') == '2' %}selected{% endif %}>Transient + steady-state</option>
+              <option value="3" {% if request.form.get('mode') == '3' %}selected{% endif %}>Transient only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 18px;">
+          <fieldset>
+            <legend>Steady-state files</legend>
+            <div class="checkbox-list">
+              {% for file in steady_files %}
+                <label class="checkbox-item">
+                  <input type="checkbox" name="devices" value="{{ file }}" {% if file in request.form.getlist('devices') %}checked{% endif %}>
+                  <span>{{ file }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="device-configs">
+          {% for file in steady_files %}
+            <section class="device-card">
+              <h3>{{ file }}</h3>
+              <div class="grid">
+                <div>
+                  <label for="transient__{{ file }}">Transient file</label>
+                  <select id="transient__{{ file }}" name="transient__{{ file }}">
+                    <option value="">Select one</option>
+                    {% for transient in transient_files %}
+                      <option value="{{ transient }}" {% if request.form.get('transient__' ~ file) == transient %}selected{% endif %}>{{ transient }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div>
+                  <label for="time_on__{{ file }}">Turn on (seconds)</label>
+                  <input id="time_on__{{ file }}" name="time_on__{{ file }}" type="number" min="0" step="0.01" value="{{ request.form.get('time_on__' ~ file, '0') }}">
+                </div>
+                <div>
+                  <label for="time_off__{{ file }}">Turn off (seconds)</label>
+                  <input id="time_off__{{ file }}" name="time_off__{{ file }}" type="number" min="0" step="0.01" value="{{ request.form.get('time_off__' ~ file, '1') }}">
+                </div>
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+
+        <div class="submit-row">
+          <button type="submit">Run simulation</button>
+        </div>
+      </form>
+    </section>
+
+    {% if recent_simulations %}
+      <section class="panel history">
+        <h2>Recent simulations saved in PostgreSQL</h2>
+        <div class="history-list">
+          {% for simulation in recent_simulations %}
+            <article class="history-item">
+              <strong>ID {{ simulation.id }}</strong>
+              <p>Mode {{ simulation.mode }} · {{ simulation.simulation_time }} seconds</p>
+              <p>Devices: {{ simulation.selected_devices | join(', ') }}</p>
+              <p>Created at: {{ simulation.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if plots %}
+      <section class="plots">
+        <article class="panel plot-card">
+          <h2>Mains voltage</h2>
+          <img alt="Mains voltage plot" src="data:image/png;base64,{{ plots.voltage }}">
+        </article>
+
+        <article class="panel plot-card">
+          <h2>Current per device</h2>
+          <img alt="Current per device plot" src="data:image/png;base64,{{ plots.device_currents }}">
+        </article>
+
+        <article class="panel plot-card">
+          <h2>Total current</h2>
+          <img alt="Total current plot" src="data:image/png;base64,{{ plots.total_current }}">
+        </article>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
